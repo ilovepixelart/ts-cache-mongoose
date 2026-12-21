@@ -19,9 +19,7 @@ const FIRST_CONNECTION_WAIT_MS = 1000
 
 const CONNECTING = new Set(['wait', 'connecting', 'connect'])
 
-type CacheRedis = Redis<NonNullable<RedisOptions['replyMapping']>>
-
-const firstConnection = (client: CacheRedis): Promise<void> => {
+const firstConnection = (client: Redis): Promise<void> => {
   if (!CONNECTING.has(client.status)) return Promise.resolve()
   return new Promise((resolve) => {
     const done = () => {
@@ -37,7 +35,7 @@ const firstConnection = (client: CacheRedis): Promise<void> => {
 }
 
 export class RedisCacheEngine implements CacheEngine {
-  readonly #client: CacheRedis
+  readonly #client: Redis
   readonly #onError: (error: Error) => void
   #firstConnection: Promise<void> | undefined
 
@@ -48,8 +46,6 @@ export class RedisCacheEngine implements CacheEngine {
     // explicitly in engineOptions win; `maxRetriesPerRequest: null` is an explicit value.
     this.#client = new IORedis({
       ...options,
-      // ioredis 6 accepts an omitted mapping but its constructor excludes explicit undefined.
-      replyMapping: options.replyMapping ?? 'legacy',
       enableOfflineQueue: options.enableOfflineQueue ?? false,
       maxRetriesPerRequest: options.maxRetriesPerRequest === undefined ? 0 : options.maxRetriesPerRequest,
     })
