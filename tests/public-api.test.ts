@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import * as root from '../src/index'
 import * as nest from '../src/nest/index'
 
+import type { RedisOptions } from 'ioredis'
 import type { CacheData, CacheEngine, CacheOptions, Duration } from '../src/index'
 import type { CacheModuleAsyncOptions, CacheModuleOptions, CacheOptionsFactory } from '../src/nest/index'
 
@@ -22,6 +23,15 @@ describe('public API', () => {
 
   it('the nest entry exports the module, the service and the options token at runtime', () => {
     expect(Object.keys(nest).sort()).toEqual(['CACHE_OPTIONS', 'CacheModule', 'CacheService'])
+  })
+
+  it('accepts a separate ioredis 5 connector with the same public methods', () => {
+    type Client = InstanceType<NonNullable<RedisOptions['Connector']>>
+    type ExternalOptions = Omit<RedisOptions, 'Connector'> & {
+      Connector?: (new (options: unknown) => Pick<Client, keyof Client>) | undefined
+    }
+    expectTypeOf<ExternalOptions>().toExtend<CacheOptions['engineOptions']>()
+    expectTypeOf<{ Connector: new () => { disconnect(): void } }>().not.toExtend<CacheOptions['engineOptions']>()
   })
 
   it('CacheOptions has exactly the documented options', () => {

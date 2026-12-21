@@ -5,7 +5,7 @@ import { convertToObject } from '../../version'
 
 import type { EJSON as EJSONType } from 'bson'
 import type { Redis, RedisOptions } from 'ioredis'
-import type { CacheData, CacheEngine, Duration } from '../../types'
+import type { CacheData, CacheEngine, CacheOptions, Duration } from '../../types'
 
 // The driver's EJSON, so a hit holds the BSON classes the driver returns (mongoose.Types.ObjectId
 // and the like) rather than those of another copy of the bson package. `mongo.BSON` exists from
@@ -39,13 +39,13 @@ export class RedisCacheEngine implements CacheEngine {
   readonly #onError: (error: Error) => void
   #firstConnection: Promise<void> | undefined
 
-  constructor(options: RedisOptions, onError: (error: Error) => void) {
+  constructor(options: NonNullable<CacheOptions['engineOptions']>, onError: (error: Error) => void) {
     options.keyPrefix ??= 'cache-mongoose:'
     // A command that finds the connection down fails at once instead of waiting in the offline
     // queue through reconnection attempts, so the query falls through to MongoDB. Options set
     // explicitly in engineOptions win; `maxRetriesPerRequest: null` is an explicit value.
     this.#client = new IORedis({
-      ...options,
+      ...(options as RedisOptions),
       enableOfflineQueue: options.enableOfflineQueue ?? false,
       maxRetriesPerRequest: options.maxRetriesPerRequest === undefined ? 0 : options.maxRetriesPerRequest,
     })
