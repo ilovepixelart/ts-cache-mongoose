@@ -1,6 +1,6 @@
 {
   "name": "ts-cache-mongoose",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Cache plugin for mongoose Queries and Aggregate (in-memory, redis)",
   "author": "ilovepixelart",
   "license": "MIT",
@@ -88,7 +88,7 @@
     "release": "npm install && npm run biome && npm run type:check && npm run type:check:tests && npm run build && np --no-publish"
   },
   "dependencies": {
-    "ioredis": "6.1.1"
+    "ioredis": "5.11.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",

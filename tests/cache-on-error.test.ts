@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const constructorMock = vi.fn()
 const getMock = vi.fn()
 const setexMock = vi.fn()
 const delMock = vi.fn()
@@ -9,10 +8,6 @@ const quitMock = vi.fn()
 
 vi.mock('ioredis', () => {
   class FakeRedis {
-    constructor(options: unknown) {
-      constructorMock(options)
-    }
-
     get = getMock
     setex = setexMock
     del = delMock
@@ -27,24 +22,11 @@ const { RedisCacheEngine } = await import('../src/cache/engine/RedisCacheEngine'
 
 describe('onError callback', () => {
   beforeEach(() => {
-    constructorMock.mockReset()
     getMock.mockReset()
     setexMock.mockReset()
     delMock.mockReset()
     flushdbMock.mockReset()
     quitMock.mockReset()
-  })
-
-  it('defaults undefined reply mapping without losing explicit retry or queue options', () => {
-    const engine = new RedisCacheEngine({ replyMapping: undefined, maxRetriesPerRequest: null, enableOfflineQueue: true }, vi.fn())
-    expect(engine).toBeInstanceOf(RedisCacheEngine)
-    expect(constructorMock).toHaveBeenCalledWith(expect.objectContaining({ replyMapping: 'legacy', maxRetriesPerRequest: null, enableOfflineQueue: true }))
-  })
-
-  it('preserves explicit RESP3 replies and fail-fast defaults', () => {
-    const engine = new RedisCacheEngine({ protocol: 3, replyMapping: 'resp3' }, vi.fn())
-    expect(engine).toBeInstanceOf(RedisCacheEngine)
-    expect(constructorMock).toHaveBeenCalledWith(expect.objectContaining({ protocol: 3, replyMapping: 'resp3', enableOfflineQueue: false, maxRetriesPerRequest: 0 }))
   })
 
   it('Cache#onError defaults to console.error', () => {

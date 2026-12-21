@@ -158,6 +158,10 @@ cache.init(mongoose, {
 
 The callback receives the raw `Error`. Cache reads and writes never throw: a failing engine degrades to a cache miss.
 
+### Redis security in 2.5.1
+
+The Redis engine uses ioredis 5.11.1. A malicious or compromised Redis endpoint can crash the Node.js process through [CVE-2026-93435](https://security.snyk.io/vuln/SNYK-JS-IOREDIS-19963957). The cache error handler cannot prevent this. Use the memory engine to avoid this Redis exposure, or migrate to the 3.x line with ioredis 6 when available.
+
 ### Redis unavailable
 
 When the Redis connection is down (Redis stopped, host unreachable, connection lost), a cache read or write fails at once: `onError` receives the error and the query goes to MongoDB. ioredis keeps reconnecting with its `retryStrategy`, and caching resumes when Redis is back, without a restart. `clear()` rejects at once in the same situation. Commands issued while the first connection is still being established wait for it, for at most one second, so a query sent right after `init()` is still served from Redis.
