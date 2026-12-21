@@ -38,7 +38,19 @@ describe('onError callback', () => {
   it('defaults undefined reply mapping without losing explicit retry or queue options', () => {
     const engine = new RedisCacheEngine({ replyMapping: undefined, maxRetriesPerRequest: null, enableOfflineQueue: true }, vi.fn())
     expect(engine).toBeInstanceOf(RedisCacheEngine)
-    expect(constructorMock).toHaveBeenCalledWith(expect.objectContaining({ replyMapping: 'legacy', maxRetriesPerRequest: null, enableOfflineQueue: true }))
+    expect(constructorMock).toHaveBeenCalledWith(expect.objectContaining({ protocol: 2, replyMapping: 'legacy', maxRetriesPerRequest: null, enableOfflineQueue: true }))
+  })
+
+  it('uses RESP3 when requested through the reply mapping alone', () => {
+    const engine = new RedisCacheEngine({ replyMapping: 'resp3' }, vi.fn())
+    expect(engine).toBeInstanceOf(RedisCacheEngine)
+    expect(constructorMock).toHaveBeenCalledWith(expect.objectContaining({ protocol: 3, replyMapping: 'resp3' }))
+  })
+
+  it('keeps legacy replies when only protocol 3 is requested', () => {
+    const engine = new RedisCacheEngine({ protocol: 3 }, vi.fn())
+    expect(engine).toBeInstanceOf(RedisCacheEngine)
+    expect(constructorMock).toHaveBeenCalledWith(expect.objectContaining({ protocol: 3, replyMapping: 'legacy' }))
   })
 
   it('preserves explicit RESP3 replies and fail-fast defaults', () => {
