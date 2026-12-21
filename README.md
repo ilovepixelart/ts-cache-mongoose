@@ -160,6 +160,8 @@ The callback receives the raw `Error`. Cache reads and writes never throw: a fai
 
 ### Redis options in version 3
 
+Version 3 replaces the ioredis 5 parser affected by [CVE-2026-93435](https://security.snyk.io/vuln/SNYK-JS-IOREDIS-19963957). A compromised Redis endpoint can crash clients using the affected parser. Keeping RESP2 enabled in version 3 still uses the new parser. Check for separate copies of ioredis 5 in your application with `npm ls ioredis`.
+
 The Redis engine now uses ioredis 6. If you share an object typed as `RedisOptions` from ioredis 5, pass a plain object containing the connection settings you need or migrate the shared client to ioredis 6. A v5 connector is incompatible with v6.
 
 Redis connections use RESP2 by default to keep compatibility with proxies that reject `HELLO`. Set `engineOptions.protocol` to `3` to opt in to RESP3 with legacy reply formats. Setting `replyMapping: 'resp3'` also selects RESP3 unless you explicitly specify a protocol. Combining that mapping with protocol 2 is invalid.
