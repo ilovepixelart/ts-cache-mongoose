@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { ms, UNITS, type Unit } from '../src/ms'
 
 const unitNames = Object.keys(UNITS) as Unit[]
