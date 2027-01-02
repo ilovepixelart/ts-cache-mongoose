@@ -12,16 +12,16 @@ const positiveIntArb = fc.integer({ min: 1, max: 1_000_000 }).map((n) => String(
 const unitArb = fc.constantFrom(...unitNames)
 
 describe('ms — properties', () => {
-  it('never throws on any string input', () => {
-    fc.assert(
+  it('never throws on any string input', async () => {
+    await fc.assert(
       fc.property(fc.string(), (input) => {
         expect(() => ms(input as never)).not.toThrow()
       }),
     )
   })
 
-  it('always returns a number (finite or NaN)', () => {
-    fc.assert(
+  it('always returns a number (finite or NaN)', async () => {
+    await fc.assert(
       fc.property(fc.string(), (input) => {
         const result = ms(input as never)
         expect(typeof result).toBe('number')
@@ -29,8 +29,8 @@ describe('ms — properties', () => {
     )
   })
 
-  it('returns NaN for inputs longer than 100 characters', () => {
-    fc.assert(
+  it('returns NaN for inputs longer than 100 characters', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 101, max: 5000 }), (length) => {
         const tooLong = 'a'.repeat(length)
         expect(ms(tooLong as never)).toBeNaN()
@@ -38,8 +38,8 @@ describe('ms — properties', () => {
     )
   })
 
-  it('parses "<integer><unit>" to the same millisecond count as the unit table says', () => {
-    fc.assert(
+  it('parses "<integer><unit>" to the same millisecond count as the unit table says', async () => {
+    await fc.assert(
       fc.property(positiveIntArb, unitArb, (num, unit) => {
         const n = Number.parseInt(num, 10)
         expect(ms(`${n}${unit}` as never)).toBe(n * UNITS[unit])
@@ -47,16 +47,16 @@ describe('ms — properties', () => {
     )
   })
 
-  it('parses "<integer> <unit>" (with space) the same way as without', () => {
-    fc.assert(
+  it('parses "<integer> <unit>" (with space) the same way as without', async () => {
+    await fc.assert(
       fc.property(positiveIntArb, unitArb, (num, unit) => {
         expect(ms(`${num} ${unit}` as never)).toBe(ms(`${num}${unit}` as never))
       }),
     )
   })
 
-  it('is case-insensitive on the unit', () => {
-    fc.assert(
+  it('is case-insensitive on the unit', async () => {
+    await fc.assert(
       fc.property(positiveIntArb, unitArb, (num, unit) => {
         const lower = ms(`${num}${unit}` as never)
         const upper = ms(`${num}${unit.toUpperCase()}` as never)
@@ -65,16 +65,16 @@ describe('ms — properties', () => {
     )
   })
 
-  it('defaults to milliseconds when no unit suffix is present', () => {
-    fc.assert(
+  it('defaults to milliseconds when no unit suffix is present', async () => {
+    await fc.assert(
       fc.property(positiveIntArb, (num) => {
         expect(ms(num as never)).toBe(Number.parseInt(num, 10))
       }),
     )
   })
 
-  it('negates for a leading "-" sign', () => {
-    fc.assert(
+  it('negates for a leading "-" sign', async () => {
+    await fc.assert(
       fc.property(positiveIntArb, unitArb, (num, unit) => {
         const positive = ms(`${num}${unit}` as never)
         const negative = ms(`-${num}${unit}` as never)
@@ -83,8 +83,8 @@ describe('ms — properties', () => {
     )
   })
 
-  it('returns NaN for unknown unit suffixes', () => {
-    fc.assert(
+  it('returns NaN for unknown unit suffixes', async () => {
+    await fc.assert(
       fc.property(
         positiveIntArb,
         fc.stringMatching(/^[a-z]{1,10}$/).filter((u) => !unitNames.includes(u as Unit) && !unitNames.some((n) => n.toLowerCase() === u)),
