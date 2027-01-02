@@ -3,8 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     # Version updates wait 7 days; security updates are never delayed.
     cooldown:
       default-days: 7
@@ -30,8 +29,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     # Version updates wait 7 days; security updates are never delayed.
     cooldown:
       default-days: 7
