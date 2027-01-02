@@ -99,7 +99,7 @@
     "@types/node": "22.20.8",
     "@typescript/typescript6": "6.0.2",
     "@vitest/coverage-v8": "5.1.2",
-    "bson": "7.4.0",
+    "bson": "8.0.0",
     "fast-check": "5.0.1",
     "mongodb-memory-server": "12.1.0",
     "mongoose": "9.13.6",
